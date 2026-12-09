@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alertas — Data Pulse</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-page="alertas" data-title="Alertas" class="text-dark-on-surface font-body antialiased">
+  <main class="px-xl pt-xl pb-3xl flex flex-col gap-lg max-w-[1560px] w-full mx-auto">
+
+    <!-- Topo: filtros -->
+    <section class="flex flex-wrap items-end justify-between gap-lg">
+      <div class="flex flex-col gap-xs">
+        <span class="lbl">Atividade recente</span>
+        <p id="alerts-count" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">&nbsp;</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-sm">
+        <div class="seg" role="group" aria-label="Revisão">
+          <button type="button" data-st="open" aria-pressed="true">Abertos</button>
+          <button type="button" data-st="new" aria-pressed="false">Novos</button>
+          <button type="button" data-st="seen" aria-pressed="false">Vistos</button>
+          <button type="button" data-st="resolved" aria-pressed="false">Resolvidos</button>
+          <button type="button" data-st="closed" aria-pressed="false">Encerrados</button>
+        </div>
+        <select id="filter-client" aria-label="Filtrar por cliente" class="field pl-md pr-9 max-w-[220px]"><option value="">Todos os clientes</option></select>
+        <select id="filter-sev" aria-label="Filtrar por severidade" class="field pl-md pr-9">
+          <option value="">Todas as severidades</option><option value="critical">Crítico</option><option value="attention">Atenção</option><option value="positive">Alta</option>
+        </select>
+        <select id="filter-type" aria-label="Filtrar por tipo" class="field pl-md pr-9">
+          <option value="">Todos os tipos</option><option value="performance">Desempenho</option><option value="tracking">Tracking</option><option value="coleta">Falhas de coleta</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-12 gap-lg items-start">
+      <!-- Lista estilo atividade: o que mudou, quando e quanto -->
+      <div class="col-span-12 xl:col-span-8 card p-lg flex flex-col" aria-label="Alertas">
+        <div id="alerts-list" class="flex flex-col"></div>
+        <p class="lbl-faint px-sm pt-md mt-sm border-t border-dark-outline-variant">Um alerta continua o mesmo enquanto a condição vale e é encerrado sozinho quando ela deixa de valer. Novo, Visto e Resolvido são só a sua revisão; se a severidade piorar, ele volta para Novo. Tudo fica dentro do dashboard: nenhum aviso é enviado para fora.</p>
+      </div>
+
+      <!-- Lateral: resumo e insights -->
+      <aside class="col-span-12 xl:col-span-4 flex flex-col gap-lg xl:sticky xl:top-[84px]">
+        <div class="card p-xl flex flex-col gap-md" aria-label="Resumo dos alertas abertos">
+          <h2 class="font-headline text-headline-md">Abertos agora</h2>
+          <div id="summary" class="grid grid-cols-2 gap-sm"></div>
+        </div>
+        <section id="alert-insight" aria-label="Insight dos alertas" class="hidden card p-xl flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <span id="alert-insight-label" class="lbl flex items-center gap-xs"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">insights</span>Insight dos alertas</span>
+            <div id="alert-insight-nav" class="flex items-center gap-xs">
+              <span id="alert-insight-count" class="lbl-faint tabular-nums mr-xs"></span>
+              <button type="button" id="alert-insight-prev" aria-label="Insight anterior" class="w-7 h-7 rounded-full border border-dark-outline-variant hover:border-dark-outline flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_left</span></button>
+              <button type="button" id="alert-insight-next" aria-label="Próximo insight" class="w-7 h-7 rounded-full border border-dark-outline-variant hover:border-dark-outline flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span></button>
+            </div>
+          </div>
+          <p id="alert-insight-text" class="font-title text-[15px] leading-6 text-dark-on-surface text-pretty"></p>
+          <ul id="alert-insight-facts" class="hidden flex flex-col gap-xs"></ul>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Painel: revisão do alerta -->
+  <div id="alert-drawer" class="hidden fixed inset-0 z-40 flex justify-end bg-[rgba(14,24,32,.28)] backdrop-blur-[6px]">
+    <aside class="w-full max-w-lg h-screen bg-dark-surface-container border-l border-dark-outline-variant flex flex-col justify-between">
+      <header class="px-xl py-lg border-b border-dark-outline-variant flex items-start justify-between gap-md">
+        <div class="min-w-0">
+          <h2 id="ad-client" class="font-headline text-headline-lg break-words"></h2>
+          <p id="ad-type" class="lbl mt-xs"></p>
+        </div>
+        <button type="button" id="close-alert-drawer" aria-label="Fechar" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span></button>
+      </header>
+      <div class="p-xl flex-1 min-h-0 overflow-y-auto flex flex-col gap-lg [&>*]:shrink-0">
+        <div id="ad-numbers" class="grid grid-cols-3 gap-sm"></div>
+        <div class="rounded-lg bg-dark-surface-container-low border border-dark-outline-variant p-lg flex flex-col gap-sm">
+          <span class="lbl">O que o sistema viu</span>
+          <p id="ad-desc" class="font-body text-body-md text-dark-on-surface"></p>
+          <span id="ad-period" class="lbl tabular-nums"></span>
+          <span id="ad-dates" class="lbl-faint tabular-nums"></span>
+          <a id="ad-link" href="#" class="btn-ghost h-8 self-start mt-xs">Abrir o cliente</a>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="ad-note" class="lbl">Nota de investigação</label>
+          <textarea id="ad-note" rows="4" placeholder="Registre a causa ou o próximo passo…" class="w-full px-md py-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-body text-body-sm placeholder:text-faint focus:border-dark-outline focus:ring-0"></textarea>
+        </div>
+      </div>
+      <footer class="px-xl py-lg border-t border-dark-outline-variant bg-dark-surface-container-low flex items-center justify-between gap-sm">
+        <button type="button" data-review="new" class="status-action btn-ghost">Voltar a novo</button>
+        <div class="flex items-center gap-sm">
+          <button type="button" data-review="seen" class="status-action btn-ghost">Visto</button>
+          <button type="button" data-review="resolved" class="status-action btn-primary">Resolvido</button>
+        </div>
+      </footer>
+    </aside>
+  </div>
+  <script type="module" src="/js/alertas.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro — Data Pulse</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-page="clientes" data-title="Cadastro" class="text-dark-on-surface font-body antialiased">
+  <main class="px-xl pt-xl pb-3xl flex flex-col gap-lg max-w-[1560px] w-full mx-auto">
+
+    <!-- Topo: resumo + ações -->
+    <section class="flex flex-wrap items-end justify-between gap-lg">
+      <div class="flex flex-col gap-xs">
+        <span class="lbl">Carteira de clientes</span>
+        <p id="portfolio-caption" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">&nbsp;</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-sm">
+        <button type="button" id="btn-reload-google" class="btn-ghost"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">sync</span>Recarregar propriedades do Google</button>
+        <button type="button" id="btn-import" class="btn-ghost"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>Importar CSV</button>
+        <input type="file" id="import-file" accept=".csv,text/csv" class="hidden">
+        <a href="/api/clients/export" download="clientes.csv" class="btn-ghost"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>Exportar CSV</a>
+        <button type="button" id="btn-new-client" class="btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Novo cliente</button>
+      </div>
+    </section>
+
+    <!-- Recarga das propriedades do Google -->
+    <div id="reload-progress" class="hidden card p-lg flex flex-col gap-sm">
+      <div class="flex items-center justify-between gap-md">
+        <span id="reload-title" class="font-title text-title-sm">Recarregando propriedades do Google (GA4 e Search Console)…</span>
+        <span id="reload-pct" class="lbl tabular-nums"></span>
+      </div>
+      <div class="w-full h-1.5 rounded-full bg-dark-surface-container-high overflow-hidden">
+        <div id="reload-bar" class="h-full w-0 bg-dark-on-surface rounded-full transition-[width] duration-300"></div>
+      </div>
+      <span id="reload-msg" class="lbl-faint"></span>
+    </div>
+
+    <!-- Coletas em andamento -->
+    <section id="jobs-wrap" aria-label="Coletas em andamento" class="hidden card p-lg flex flex-col gap-md">
+      <div class="flex flex-wrap items-baseline justify-between gap-sm">
+        <span id="jobs-title" class="font-title text-title-sm">Coletas em andamento</span>
+        <span class="lbl-faint">Histórico: 90 dias e depois 16 meses · Atualização: 7 dias e lacunas</span>
+      </div>
+      <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-sm"></div>
+    </section>
+
+    <!-- Lista -->
+    <section class="card overflow-hidden" aria-label="Clientes cadastrados">
+      <div class="px-lg py-md flex flex-wrap items-center justify-between gap-md border-b border-dark-outline-variant">
+        <div class="seg" role="group" aria-label="Filtrar por status">
+          <button type="button" data-status="pending" aria-pressed="false"></button>
+          <button type="button" data-status="active" aria-pressed="false"></button>
+          <button type="button" data-status="inactive" aria-pressed="false"></button>
+          <button type="button" data-status="all" aria-pressed="false"></button>
+        </div>
+        <div class="relative">
+          <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+          <input id="search-table" type="search" placeholder="Buscar nome, domínio ou plataforma" class="field pl-10 pr-md w-72 placeholder:text-faint">
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-dark-surface-container-low">
+            <tr>
+              <th scope="col" class="px-md py-sm lbl font-medium">Cliente</th>
+              <th scope="col" class="px-md py-sm lbl font-medium">Status</th>
+              <th scope="col" class="px-md py-sm lbl font-medium">Plataforma</th>
+              <th scope="col" class="px-md py-sm lbl font-medium">GA4</th>
+              <th scope="col" class="px-md py-sm lbl font-medium">Search Console</th>
+              <th scope="col" class="px-md py-sm lbl font-medium">O que falta</th>
+              <th scope="col" class="px-md py-sm"><span class="sr-only">Ação</span></th>
+            </tr>
+          </thead>
+          <tbody id="clients-tbody" class="divide-y divide-dark-outline-variant"></tbody>
+        </table>
+      </div>
+      <div class="px-lg py-sm border-t border-dark-outline-variant flex flex-wrap items-center justify-between gap-md">
+        <span class="lbl-faint">Clique numa linha para editar, resolver pendência, inativar ou excluir.</span>
+        <span id="props-refreshed" class="lbl-faint tabular-nums"></span>
+      </div>
+    </section>
+
+    <!-- Propriedades ignoradas -->
+    <details id="ignored-wrap" class="hidden card overflow-hidden group/ign">
+      <summary class="px-lg py-md cursor-pointer flex items-center justify-between gap-md list-none hover:bg-dark-surface-container-high/40 transition-colors">
+        <span class="flex items-center gap-sm"><span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">block</span><span id="ignored-title" class="font-title text-title-sm">Propriedades ignoradas</span>
+          <span class="lbl">marcadas como abandonadas ou de outro cliente; não aparecem como sugestão</span></span>
+        <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant group-open/ign:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+      </summary>
+      <div id="ignored-list" class="px-lg pb-md divide-y divide-dark-outline-variant"></div>
+    </details>
+  </main>
+
+  <!-- Painel lateral: resolver pendência / editar -->
+  <div id="resolve-drawer" class="hidden fixed inset-0 z-40 flex justify-end bg-[rgba(14,24,32,.28)] backdrop-blur-[6px]">
+    <aside class="w-full max-w-4xl h-screen bg-dark-surface-container border-l border-dark-outline-variant flex flex-col">
+      <header class="px-xl py-lg border-b border-dark-outline-variant flex items-start justify-between gap-md">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-sm">
+            <h2 id="drawer-client-name" class="font-headline text-headline-lg break-words"></h2>
+            <span id="drawer-reason" class="hidden chip chip-md chip-warn"></span>
+          </div>
+          <p id="drawer-meta" class="lbl mt-xs"></p>
+        </div>
+        <button type="button" id="close-resolve-drawer" aria-label="Fechar painel" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span></button>
+      </header>
+      <div id="drawer-body" class="p-xl flex-1 min-h-0 overflow-y-auto flex flex-col gap-xl [&>*]:shrink-0"></div>
+      <footer id="drawer-footer" class="px-xl py-lg border-t border-dark-outline-variant bg-dark-surface-container-low flex justify-between gap-sm"></footer>
+    </aside>
+  </div>
+
+  <!-- Painel lateral: novo cliente -->
+  <div id="new-client-drawer" class="hidden fixed inset-0 z-40 flex justify-end bg-[rgba(14,24,32,.28)] backdrop-blur-[6px]">
+    <aside class="w-full max-w-4xl h-screen bg-dark-surface-container border-l border-dark-outline-variant flex flex-col justify-between">
+      <header class="px-xl py-lg border-b border-dark-outline-variant flex items-center justify-between">
+        <h2 class="font-headline text-headline-lg">Novo cliente</h2>
+        <button type="button" id="close-new-drawer" aria-label="Fechar" class="w-9 h-9 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span></button>
+      </header>
+      <form id="new-form" class="p-xl flex-1 min-h-0 overflow-y-auto flex flex-col gap-xl [&>*]:shrink-0" autocomplete="off">
+        <section id="new-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-md"></section>
+        <section id="new-props" class="flex flex-col gap-xl"></section>
+        <p class="lbl">Com GA4 e GSC escolhidos, o cliente entra como ativo e o histórico é coletado em segundo plano (90 dias primeiro, depois GSC de 16 meses e o GA4 disponível). Sem as duas fontes, ele é salvo como pendente.</p>
+        <p id="new-errors" class="hidden rounded-lg bg-dark-warning-container border border-warning/25 px-md py-sm font-body text-body-sm text-dark-on-surface"></p>
+      </form>
+      <footer class="px-xl py-lg border-t border-dark-outline-variant bg-dark-surface-container-low flex justify-end gap-sm">
+        <button type="button" id="cancel-new-drawer" class="btn-ghost">Cancelar</button>
+        <button type="button" id="save-new-drawer" class="btn-primary">Salvar e coletar histórico</button>
+      </footer>
+    </aside>
+  </div>
+  <script type="module" src="/js/clientes.js"></script>
+</body>
+</html>

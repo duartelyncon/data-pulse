@@ -1,0 +1,10 @@
+#!/bin/sh
+# Bloqueia o commit se scripts/check_secrets.py encontrar segredos ou dados de clientes.
+# Ativado com: git config core.hooksPath .githooks
+for py in .venv/Scripts/python.exe .venv/bin/python python3 python; do
+  if command -v "$py" >/dev/null 2>&1 || [ -x "$py" ]; then
+    exec "$py" scripts/check_secrets.py
+  fi
+done
+echo "pre-commit: Python não encontrado; não foi possível verificar segredos." >&2
+exit 1

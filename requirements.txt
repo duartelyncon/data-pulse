@@ -1,0 +1,17 @@
+# Google APIs / OAuth
+google-auth>=2.30
+google-auth-oauthlib>=1.2
+google-api-python-client>=2.130
+google-analytics-data>=0.18
+google-analytics-admin>=0.23
+# Banco
+SQLAlchemy>=2.0
+# Dados
+pandas>=2.2
+# Config
+python-dotenv>=1.0
+PyYAML>=6.0
+# API local e interface web
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9

@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------- segredos (nunca versionar)
+credentials/
+.env
+.env.*
+!.env.example
+client_secret*.json
+token*.json
+*.pem
+*.key
+.secrets-denylist
+
+# ---------------------------------------------------------------- dados reais e arquivos pessoais
+# banco, backups, logs, relatórios e a carteira de clientes ficam em data/
+data/
+local/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+# planilhas reais da carteira (o exemplo versionado é clientes.exemplo.csv)
+clientes*.csv
+!clientes.exemplo.csv
+*.xlsx
+*.xls
+
+# ---------------------------------------------------------------- Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------------------------------------------------------------- interface (Node)
+web/node_modules/
+# arquivos gerados por `npm run build` (CSS compilado, fontes e ECharts copiados)
+web/static/
+
+# ---------------------------------------------------------------- editores e sistema
+.vscode/
+.idea/
+.claude/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

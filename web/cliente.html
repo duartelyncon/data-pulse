@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cliente — Data Pulse</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/vendor/echarts.min.js"></script>
+</head>
+<body data-page="cliente" data-title="Cliente" data-back='{"href": "/", "label": "Visão geral"}' class="text-dark-on-surface font-body antialiased">
+  <main class="px-xl pt-xl pb-3xl flex flex-col gap-lg max-w-[1560px] w-full mx-auto">
+
+    <!-- Cabeçalho do cliente + controles -->
+    <section class="flex flex-wrap items-end justify-between gap-lg">
+      <div class="flex flex-col gap-sm min-w-0">
+        <div id="client-badges" class="flex flex-wrap items-center gap-sm min-w-0">
+          <h2 class="num text-display-md">Carregando…</h2>
+        </div>
+        <p id="client-sources" class="lbl-faint"></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-sm">
+        <select id="client-select" aria-label="Selecionar cliente" class="field pl-md pr-9 max-w-[280px]"></select>
+        <div class="seg" role="group" aria-label="Período">
+          <button type="button" data-period="28d" aria-pressed="false">28 dias</button>
+          <button type="button" data-period="90d" aria-pressed="false">90 dias</button>
+          <button type="button" data-period="6m" aria-pressed="false">6 meses</button>
+          <button type="button" data-period="12m" aria-pressed="false">12 meses</button>
+          <button type="button" data-period="all" aria-pressed="false">Tudo</button>
+        </div>
+        <button type="button" id="btn-add-note" class="btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Anotação</button>
+      </div>
+    </section>
+
+    <!-- Avisos de tracking (por regra) -->
+    <div id="tracking-boxes" class="hidden flex flex-col gap-sm"></div>
+
+    <!-- KPIs: GSC e GA4 lado a lado -->
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-lg" aria-label="Números do cliente">
+      <article id="panel-gsc" class="card p-xl flex flex-col gap-lg">
+        <div class="flex items-center justify-between gap-sm">
+          <span class="flex items-center gap-sm lbl"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">travel_explore</span>Search Console</span>
+          <span id="gsc-range" class="lbl-faint tabular-nums"></span>
+        </div>
+        <div id="gsc-hero"></div>
+        <div id="gsc-minis" class="grid grid-cols-3 gap-sm"></div>
+      </article>
+      <article id="panel-ga4" class="card p-xl flex flex-col gap-lg">
+        <div class="flex items-center justify-between gap-sm">
+          <span class="flex items-center gap-sm lbl"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">monitoring</span>GA4 · orgânico</span>
+          <span id="ga4-range" class="lbl-faint tabular-nums"></span>
+        </div>
+        <div id="ga4-hero"></div>
+        <div id="ga4-minis" class="grid grid-cols-3 gap-sm"></div>
+      </article>
+    </section>
+
+    <!-- Gráficos diários com anotações -->
+    <section class="card p-xl flex flex-col gap-lg" aria-label="Gráficos diários">
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-headline text-headline-md">Evolução</h2>
+          <span class="lbl-faint">Marcadores verticais = anotações (migração, tema, publicação…). Passe o mouse para ver o dia.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm">
+          <div class="seg" role="group" aria-label="Comparar com">
+            <button type="button" data-compare="none" aria-pressed="true">Sem comparação</button>
+            <button type="button" data-compare="prev" aria-pressed="false">Período anterior</button>
+            <button type="button" data-compare="yoy" aria-pressed="false">Ano passado</button>
+          </div>
+          <div class="seg" role="group" aria-label="Agrupamento">
+            <button type="button" data-grain="day" aria-pressed="true">Dia</button>
+            <button type="button" data-grain="week" aria-pressed="false">Semana</button>
+            <button type="button" data-grain="month" aria-pressed="false">Mês</button>
+          </div>
+        </div>
+      </div>
+      <div id="chart-legend" class="hidden flex items-center gap-lg lbl"></div>
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-x-2xl gap-y-lg">
+        <div class="flex flex-col gap-xs"><span class="flex items-baseline justify-between gap-sm"><span class="lbl">Cliques (GSC)</span><span id="tot-clicks" class="lbl-faint tabular-nums"></span></span><div id="chart-clicks" data-chart class="h-48 w-full"></div></div>
+        <div class="flex flex-col gap-xs"><span class="flex items-baseline justify-between gap-sm"><span class="lbl">Sessões orgânicas (GA4)</span><span id="tot-sessions" class="lbl-faint tabular-nums"></span></span><div id="chart-sessions" data-chart class="h-48 w-full"></div></div>
+        <div class="flex flex-col gap-xs"><span class="flex items-baseline justify-between gap-sm"><span class="lbl">Impressões (GSC)</span><span id="tot-impr" class="lbl-faint tabular-nums"></span></span><div id="chart-impr" data-chart class="h-48 w-full"></div></div>
+        <div class="flex flex-col gap-xs"><span class="flex items-baseline justify-between gap-sm"><span id="conv-label" class="lbl">Transações orgânicas (GA4)</span><span id="tot-conv" class="lbl-faint tabular-nums"></span></span><div id="chart-conv" data-chart class="h-48 w-full"></div></div>
+        <div class="flex flex-col gap-xs"><span class="lbl">Posição média (menor é melhor)</span><div id="chart-pos" data-chart class="h-40 w-full"></div></div>
+        <div class="flex flex-col gap-xs"><span class="lbl">CTR (%)</span><div id="chart-ctr" data-chart class="h-40 w-full"></div></div>
+      </div>
+    </section>
+
+    <!-- O que mudou + canais -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+      <div id="changes" class="card xl:col-span-8 p-xl flex flex-col gap-md" aria-label="O que mudou">
+        <div class="flex flex-wrap items-baseline justify-between gap-sm">
+          <h2 class="font-headline text-headline-md">O que mudou</h2>
+          <span id="changes-caption" class="lbl-faint"></span>
+        </div>
+        <p id="changes-insight" class="hidden font-body text-body-md text-dark-on-surface-variant text-pretty"></p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-2xl gap-y-md">
+          <div class="flex flex-col gap-xs min-w-0">
+            <span class="lbl flex items-center gap-1"><span class="text-dark-success-text" aria-hidden="true">↗</span>Mais ganharam</span>
+            <ul id="changes-gains" class="flex flex-col"></ul>
+          </div>
+          <div class="flex flex-col gap-xs min-w-0">
+            <span class="lbl flex items-center gap-1"><span class="text-dark-error-text" aria-hidden="true">↘</span>Mais perderam</span>
+            <ul id="changes-losses" class="flex flex-col"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="card xl:col-span-4 p-xl flex flex-col gap-md" aria-label="Sessões por canal">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 class="font-headline text-headline-md">Sessões por canal</h2>
+          <span id="channels-caption" class="lbl-faint"></span>
+        </div>
+        <ul id="channels" class="flex flex-col gap-sm"></ul>
+      </div>
+    </section>
+
+    <!-- Páginas e consultas: tabela ordenável -->
+    <section id="sec-paginas" class="card scroll-mt-20 p-xl flex flex-col gap-md" aria-label="Páginas e consultas">
+      <div class="flex flex-wrap items-end justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h2 id="movers-title" class="font-headline text-headline-md">Páginas e consultas que mais ganharam e perderam</h2>
+          <span class="lbl-faint">Clique no título de uma coluna para ordenar.</span>
+        </div>
+        <div class="flex flex-wrap items-end gap-sm">
+          <div class="seg" role="group" aria-label="Páginas ou consultas">
+            <button type="button" data-kind="page" aria-pressed="true">Páginas</button>
+            <button type="button" data-kind="query" aria-pressed="false">Consultas</button>
+          </div>
+          <div class="seg" role="group" aria-label="Mostrar">
+            <button type="button" data-side="all" aria-pressed="true">Todas</button>
+            <button type="button" data-side="gains" aria-pressed="false">Ganharam</button>
+            <button type="button" data-side="losses" aria-pressed="false">Perderam</button>
+          </div>
+          <label class="flex flex-col gap-xs lbl">Período A (antes)
+            <span class="flex items-center gap-xs"><input type="date" id="a-start" class="field px-sm"><input type="date" id="a-end" class="field px-sm"></span>
+          </label>
+          <label class="flex flex-col gap-xs lbl">Período B (depois)
+            <span class="flex items-center gap-xs"><input type="date" id="b-start" class="field px-sm"><input type="date" id="b-end" class="field px-sm"></span>
+          </label>
+          <select id="movers-n" aria-label="Quantos itens" class="field pl-md pr-9">
+            <option value="10">10 itens</option><option value="25" selected>25 itens</option><option value="50">50 itens</option><option value="100">100 itens</option>
+          </select>
+        </div>
+      </div>
+      <p id="movers-caption" class="lbl-faint"></p>
+      <div id="movers-warning" class="hidden rounded-lg bg-dark-warning-container border border-warning/25 px-md py-sm flex items-start gap-sm">
+        <span class="material-symbols-outlined text-[16px] text-dark-warning-text mt-0.5 shrink-0" aria-hidden="true">warning</span>
+        <p id="movers-warning-text" class="font-body text-body-sm text-dark-on-surface text-pretty"></p>
+      </div>
+      <div class="overflow-x-auto rounded-lg border border-dark-outline-variant">
+        <table class="w-full text-left border-collapse" id="movers-table">
+          <thead class="bg-dark-surface-container-low"><tr id="movers-head"></tr></thead>
+          <tbody id="movers-body" class="divide-y divide-dark-outline-variant"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Alertas e anotações do cliente -->
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-lg items-start">
+      <div id="sec-alertas" class="card scroll-mt-20 p-xl flex flex-col gap-sm" aria-label="Alertas do cliente">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 id="alerts-title" class="font-headline text-headline-md">Alertas</h2>
+          <a href="/alertas" class="lbl hover:text-dark-on-surface transition-colors">Ver na tela Alertas</a>
+        </div>
+        <ul id="client-alerts" class="flex flex-col"></ul>
+      </div>
+      <div id="sec-anotacoes" class="card scroll-mt-20 p-xl flex flex-col gap-sm" aria-label="Anotações do cliente">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 id="notes-title" class="font-headline text-headline-md">Anotações</h2>
+          <a id="notes-link" href="/anotacoes" class="lbl hover:text-dark-on-surface transition-colors">Editar na tela Anotações</a>
+        </div>
+        <ul id="client-notes" class="flex flex-col"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Painel: adicionar anotação -->
+  <div id="note-drawer" class="hidden fixed inset-0 z-40 flex justify-end bg-[rgba(14,24,32,.28)] backdrop-blur-[6px]">
+    <aside class="w-full max-w-md h-screen bg-dark-surface-container border-l border-dark-outline-variant flex flex-col justify-between">
+      <header class="px-xl py-lg border-b border-dark-outline-variant flex items-center justify-between">
+        <h2 id="note-drawer-title" class="font-headline text-headline-md">Adicionar anotação</h2>
+        <button type="button" id="close-note-drawer" aria-label="Fechar" class="w-8 h-8 rounded-md flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span></button>
+      </header>
+      <form id="note-form" class="p-xl flex-1 min-h-0 overflow-y-auto flex flex-col gap-lg [&>*]:shrink-0">
+        <div>
+          <label for="note-date" class="block lbl mb-xs">Data</label>
+          <input type="date" id="note-date" required class="w-full px-md py-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-body text-body-sm">
+        </div>
+        <div>
+          <label for="note-type" class="block lbl mb-xs">Tipo</label>
+          <select id="note-type" class="w-full px-md py-sm pr-9 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-body text-body-sm"></select>
+        </div>
+        <div>
+          <label for="note-text" class="block lbl mb-xs">Descrição curta</label>
+          <textarea id="note-text" rows="3" placeholder="Ex.: Ajuste de canonical nas páginas de categoria" class="w-full px-md py-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-body text-body-sm"></textarea>
+        </div>
+      </form>
+      <footer class="px-xl py-lg border-t border-dark-outline-variant bg-dark-surface-container-low flex justify-end gap-sm">
+        <button type="button" id="cancel-note-drawer" class="btn-ghost">Cancelar</button>
+        <button type="button" id="save-note-drawer" class="btn-primary">Salvar anotação</button>
+      </footer>
+    </aside>
+  </div>
+  <script type="module" src="/js/cliente.js"></script>
+</body>
+</html>

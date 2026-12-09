@@ -1,0 +1,161 @@
+/* Fontes locais (sem internet): Urbanist (interface e números), JetBrains Mono e Material Symbols Outlined */
+@font-face { font-family: 'Urbanist'; font-style: normal; font-display: swap; font-weight: 500; src: url(fonts/urbanist-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Urbanist'; font-style: normal; font-display: swap; font-weight: 600; src: url(fonts/urbanist-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Urbanist'; font-style: normal; font-display: swap; font-weight: 700; src: url(fonts/urbanist-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 400; src: url(fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-display: swap; font-weight: 500; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Material Symbols Outlined'; font-style: normal; font-weight: 100 700; font-display: block; src: url(fonts/material-symbols-outlined.woff2) format('woff2'); }
+
+@tailwind base;
+@tailwind components;
+
+/* ------------------------------------------------------------------ tema
+ * Tema claro preto e branco: fundo cinza-papel com manchas suaves, painéis de vidro claro, blocos pretos
+ * (.ink), botões em pílula. As cores são variáveis (r g b); .ink e os tons cinza só trocam as variáveis. */
+@layer base {
+  :root {
+    --c-surface: 239 239 237; --c-on-surface: 18 18 18; --c-on-surface-variant: 79 79 76; --c-faint: 99 99 96;
+    --c-surface-container-low: 246 246 244; --c-surface-container: 252 252 251; --c-surface-container-high: 230 230 227;
+    --c-outline: 205 205 200; --c-outline-variant: 222 222 218;
+    --c-primary: 18 18 18; --c-on-primary: 246 246 244; --c-primary-accent: 18 18 18; --c-primary-container: 228 228 225;
+    --c-success: 34 115 92; --c-on-success: 255 255 255; --c-success-text: 34 115 92; --c-success-container: 213 238 228;
+    --c-error: 177 65 42; --c-on-error: 255 255 255; --c-error-text: 177 65 42; --c-error-container: 248 225 218;
+    --c-warning: 133 88 10; --c-on-warning: 255 255 255; --c-warning-text: 133 88 10; --c-warning-container: 245 234 210;
+    --c-stable: 142 142 137; --c-on-stable: 255 255 255; --c-stable-container: 230 230 227;
+    --c-series: 18 18 18; --c-series-2: 163 163 158;
+    --glass: rgba(255,255,255,.64); --glass-2: rgba(255,255,255,.78); --glass-3: rgba(255,255,255,.94); --rim: rgba(255,255,255,.92);
+    --well: rgba(17,17,17,.06); --line: rgba(17,17,17,.09); --line-2: rgba(17,17,17,.17);
+    --shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 22px 44px -30px rgba(0,0,0,.22);
+    --shadow-pop: 0 24px 60px -18px rgba(20,40,56,.30), 0 2px 6px rgba(20,40,56,.08);
+    --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r: 14px; --r-lg: 16px; --r-xl: 22px; --r-ctl: 999px;
+  }
+  /* bloco preto (card de destaque, menu, balões): mesmas classes, variáveis invertidas */
+  .ink {
+    --c-surface: 18 18 18; --c-on-surface: 246 246 244; --c-on-surface-variant: 196 196 192; --c-faint: 169 169 165;
+    --c-surface-container-low: 28 28 28; --c-surface-container: 30 30 30; --c-surface-container-high: 44 44 44;
+    --c-outline: 74 74 72; --c-outline-variant: 48 48 47;
+    --c-primary: 246 246 244; --c-on-primary: 18 18 18; --c-primary-accent: 246 246 244; --c-primary-container: 46 46 46;
+    --c-success-text: 143 227 196; --c-success-container: 30 58 48; --c-error-text: 255 179 161; --c-error-container: 66 38 32;
+    --c-warning-text: 232 189 98; --c-warning-container: 60 48 26; --c-stable-container: 44 44 44;
+    --c-series: 246 246 244; --c-series-2: 108 108 104;
+    --glass: rgba(255,255,255,.06); --glass-2: rgba(255,255,255,.08); --glass-3: rgba(255,255,255,.14); --rim: rgba(255,255,255,.08);
+    --well: rgba(255,255,255,.08); --line: rgba(255,255,255,.10); --line-2: rgba(255,255,255,.18);
+    color: rgb(var(--c-on-surface));
+  }
+  /* blocos cinza: textos secundários mais escuros para manter o contraste */
+  .tone-gray { --c-on-surface-variant: 66 66 63; --c-faint: 74 74 71; --glass-2: rgba(255,255,255,.55); }
+  .tone-gray-2 { --c-on-surface-variant: 58 58 55; --c-faint: 64 64 61; --glass-2: rgba(255,255,255,.5); }
+  html { color-scheme: light; background: #efefed; }
+  /* manchas suaves de luz no fundo cinza-papel */
+  body { background:
+      radial-gradient(60vmax 60vmax at -8% -18%, #e1e1de 0%, rgba(225,225,222,0) 70%),
+      radial-gradient(70vmax 70vmax at 108% 118%, #f9f9f7 0%, rgba(249,249,247,0) 70%),
+      radial-gradient(46vmax 46vmax at 78% -12%, #e6e6e3 0%, rgba(230,230,227,0) 70%),
+      #efefed;
+    background-attachment: fixed; font-weight: 500; }
+  ::selection { background: rgba(17,17,17,0.14); }
+  [type='radio'], [type='checkbox'] { color: #121212; background-color: #ffffff; border-color: #a3a39e; }
+  [type='radio']:focus, [type='checkbox']:focus { --tw-ring-color: rgba(17,17,17,0.35); --tw-ring-offset-color: #ffffff; }
+  :focus-visible { outline: 2px solid rgb(var(--c-on-surface)); outline-offset: 2px; border-radius: 8px; }
+}
+@layer components {
+  /* painel de vidro claro: branco translúcido, aro branco por dentro e sombra longa e suave */
+  .card { @apply border rounded-xl; border-color: var(--rim); background-color: var(--glass); box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .card.ink { background-color: #121212; border-color: #121212; box-shadow: 0 22px 44px -26px rgba(0,0,0,.45); }
+  .card.tone-gray { background-color: #e2e2de; border-color: #e2e2de; }
+  .card.tone-gray-2 { background-color: #d2d2cd; border-color: #d2d2cd; }
+  .card.tone-white { background-color: #fcfcfb; border-color: #fcfcfb; }
+  a.card, .card-link { @apply transition-[background-color,transform,box-shadow] duration-200; }
+  a.card:hover, .card-link:hover { background-color: var(--glass-3); transform: translateY(-2px); }
+  .card-dashed { @apply rounded-xl border-[1.5px] border-dashed text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change;
+    border-color: var(--line-2); background: rgba(255,255,255,.25); }
+  .card-dashed:hover { border-color: rgba(17,17,17,.35); }
+  .lbl { @apply font-label text-label-sm text-dark-on-surface-variant; }
+  .lbl-faint { @apply font-label text-label-sm text-faint; }
+  .num { @apply font-display text-dark-on-surface tabular-nums font-semibold; letter-spacing: -0.025em; }
+  .mono { @apply font-mono tabular-nums; }
+  /* pílula pequena (links secundários) */
+  .pill-sm { @apply inline-flex items-center h-6 px-2.5 rounded-full font-label text-[11.5px] font-semibold text-dark-on-surface whitespace-nowrap transition-colors;
+    background: var(--glass-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+  /* círculo de ícone */
+  .icon-dot { @apply w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-dark-on-surface; background: var(--glass-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+  /* chip de variação: pílula suave verde/vermelha, seta e número em negrito */
+  .chip { @apply inline-flex items-center gap-0.5 h-5 pl-1 pr-[7px] rounded-full font-label text-[11px] font-bold tabular-nums whitespace-nowrap border-0; background: var(--well); }
+  .chip-md { @apply h-6 pl-1.5 pr-2 text-[12.5px]; }
+  .chip-arrow { @apply inline-flex items-center justify-center w-3.5 h-3.5; font-size: 13px; }
+  .chip-md .chip-arrow { @apply w-4 h-4; font-size: 15px; }
+  .chip-up { @apply text-dark-success-text bg-dark-success-container; }
+  .chip-down { @apply text-dark-error-text bg-dark-error-container; }
+  .chip-flat { @apply text-dark-on-surface-variant px-2; }
+  .chip-warn { @apply text-dark-warning-text bg-dark-warning-container px-2; }
+  .tag { @apply inline-flex items-center px-2 py-0.5 rounded-full font-label text-[11.5px] font-semibold text-dark-on-surface-variant whitespace-nowrap; background: var(--well); }
+  /* botões em pílula: tinta (preto) para a ação principal, vidro claro para as demais */
+  .btn { @apply inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full font-label text-[13.5px] font-semibold whitespace-nowrap transition-colors duration-200; }
+  .btn-primary { @apply btn; background: rgb(var(--c-primary)); color: rgb(var(--c-on-primary)); }
+  .btn-primary:hover { background: color-mix(in srgb, rgb(var(--c-primary)) 84%, #6c6c68); }
+  .glass { background: var(--glass-2); box-shadow: inset 0 0 0 1px var(--line-2); border: 0; }
+  .btn-ghost { @apply btn glass text-dark-on-surface; }
+  .btn-ghost:hover { background: var(--glass-3); }
+  /* segmentado: trilho cinza e a pílula branca do item ativo */
+  .seg { @apply inline-flex p-[3px] rounded-full; background: var(--well); }
+  .seg > button { @apply h-8 px-3.5 rounded-full font-label text-[12.5px] font-semibold text-dark-on-surface-variant hover:text-dark-on-surface transition-colors; }
+  .seg > button[aria-pressed="true"] { @apply text-dark-on-surface; background: var(--glass-3); box-shadow: 0 2px 8px rgba(20,40,56,.10); }
+  .ink .seg > button[aria-pressed="true"] { background: rgba(255,255,255,.15); box-shadow: none; }
+  /* menu lateral escuro e flutuante; item ativo = pílula clara */
+  .side-panel { background: #121212; box-shadow: 0 20px 40px -18px rgba(10,20,30,.5); }
+  .nav-item { @apply relative h-10 px-3 rounded-full flex items-center gap-sm font-label text-[13.5px] font-semibold transition-colors duration-200;
+    color: rgba(246,246,244,.72); }
+  .nav-item:hover { color: #f6f6f4; background: rgba(255,255,255,.10); }
+  .nav-on, .nav-on:hover { color: #121212; background: #f6f6f4; }
+  .nav-on .nav-ico { color: #121212; }
+  .nav-sep { @apply mx-sm my-xs h-px; background: rgba(255,255,255,.12); }
+  .nav-badge { @apply inline-flex items-center justify-center gap-1 min-w-[22px] h-5 px-1.5 rounded-full font-label text-[11px] font-bold tabular-nums;
+    background: rgba(255,255,255,.14); color: #f6f6f4; }
+  .nav-on .nav-badge { background: rgba(17,17,17,.08); color: #121212; }
+  .side-card { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.10); }
+  .spark-glow { }
+  .kbd { @apply inline-flex items-center justify-center min-w-[24px] h-[22px] px-1.5 rounded-full font-label text-[11px] font-semibold text-dark-on-surface-variant; background: var(--well); }
+  .cmdk-row { @apply flex items-center gap-md px-md py-sm rounded-[14px] cursor-pointer font-body text-body-md; }
+  .cmdk-on { background: var(--well); }
+  /* campos */
+  .field { @apply h-10 rounded-full glass text-dark-on-surface font-label text-[13.5px] font-semibold focus:ring-0; }
+  .field:focus { box-shadow: inset 0 0 0 1.5px rgb(var(--c-on-surface)); }
+}
+@tailwind utilities;
+
+/* Estilos próprios do design (bloco <style> dos HTML) */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; letter-spacing: normal;
+  text-transform: none; word-wrap: normal; -webkit-font-smoothing: antialiased; font-feature-settings: 'liga';
+  display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box;
+  overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+}
+.tabular-nums { font-variant-numeric: tabular-nums; }
+@keyframes cardIn { from { opacity: 0.92; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes drawLine { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
+.card-enter { animation: cardIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 30ms); }
+.spark-draw { stroke-dasharray: 240; stroke-dashoffset: 240; animation: drawLine 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.bar-indeterminate { animation: indet 1.4s ease-in-out infinite; }
+[x-cloak] { display: none !important; }
+/* Seletores: o espaçamento lateral das classes px-* não pode cobrir a seta do seletor */
+select.px-sm, select.px-md, select.px-lg { padding-right: 2.25rem; }
+
+/* Resposta imediata ao toque (no press, não no clique) e movimento reduzido */
+.btn:active, .seg > button:active, a.card:active, .nav-item:active { transform: scale(0.98); transition: transform 100ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .card-enter, .spark-draw { animation: none !important; stroke-dashoffset: 0 !important; }
+  .btn:active, .seg > button:active, a.card:active, .nav-item:active { transform: none; }
+  * { scroll-behavior: auto !important; }
+}
+@media (prefers-contrast: more) {
+  .card, .tag, .chip, .seg, .field { box-shadow: inset 0 0 0 1px #6c6c68 !important; }
+}
+
+/* barras de rolagem finas e discretas */
+* { scrollbar-width: thin; scrollbar-color: #c8c8c3 transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c8c8c3; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #a3a39e; background-clip: padding-box; }

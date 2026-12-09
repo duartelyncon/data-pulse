@@ -1,0 +1,9 @@
+# Alternativa ao .githooks/ para quem usa o framework pre-commit (pip install pre-commit; pre-commit install).
+repos:
+  - repo: local
+    hooks:
+      - id: check-secrets
+        name: Verificar segredos e dados de clientes
+        entry: python scripts/check_secrets.py
+        language: system
+        pass_filenames: true

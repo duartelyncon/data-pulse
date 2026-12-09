@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anotações — Data Pulse</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-page="anotacoes" data-title="Anotações" class="text-dark-on-surface font-body antialiased">
+  <main class="px-xl pt-xl pb-3xl flex flex-col gap-lg max-w-[1560px] w-full mx-auto">
+
+    <!-- Topo: filtros e ação principal -->
+    <section class="flex flex-wrap items-end justify-between gap-lg">
+      <div class="flex flex-col gap-xs">
+        <span class="lbl">Linha do tempo</span>
+        <p id="notes-count" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">&nbsp;</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-sm">
+        <select id="filter-note-client" aria-label="Filtrar por cliente" class="field pl-md pr-9 max-w-[240px]"><option value="">Todos os clientes</option></select>
+        <select id="filter-note-type" aria-label="Filtrar por tipo" class="field pl-md pr-9"><option value="">Todos os tipos</option></select>
+        <button type="button" id="btn-new-note" class="btn-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>Nova anotação</button>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-12 gap-lg items-start">
+      <div id="timeline-wrap" class="col-span-12 xl:col-span-8 card p-xl flex flex-col gap-xl" aria-label="Anotações"></div>
+      <aside class="col-span-12 xl:col-span-4 flex flex-col gap-lg xl:sticky xl:top-[84px]">
+        <div class="card p-xl flex flex-col gap-md" aria-label="Anotações por tipo">
+          <h2 class="font-headline text-headline-md">Por tipo</h2>
+          <ul id="by-type" class="flex flex-col"></ul>
+        </div>
+        <div class="card p-xl flex flex-col gap-sm">
+          <h2 class="font-headline text-headline-md">Para que servem</h2>
+          <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty">Cada anotação vira um marcador vertical nos gráficos do cliente e aparece no tooltip do dia. Use para registrar migrações, trocas de tema, mudanças no GTM, publicações e problemas no site, e assim explicar picos e quedas depois.</p>
+          <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty">Os insights de tracking citam uma anotação quando ela cai até 3 dias antes ou depois do início do problema.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Painel: nova / editar anotação -->
+  <div id="note-form-drawer" class="hidden fixed inset-0 z-40 flex justify-end bg-[rgba(14,24,32,.28)] backdrop-blur-[6px]">
+    <aside class="w-full max-w-md h-screen bg-dark-surface-container border-l border-dark-outline-variant flex flex-col justify-between">
+      <header class="px-xl py-lg border-b border-dark-outline-variant flex items-center justify-between">
+        <h2 id="nf-title" class="font-headline text-headline-lg">Nova anotação</h2>
+        <button type="button" id="close-nf" aria-label="Fechar" class="w-9 h-9 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span></button>
+      </header>
+      <form id="nf-form" class="p-xl flex-1 min-h-0 overflow-y-auto flex flex-col gap-lg [&>*]:shrink-0">
+        <div>
+          <label for="nf-client" class="block lbl mb-xs">Cliente</label>
+          <select id="nf-client" class="w-full h-10 px-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-body text-body-sm focus:border-dark-outline focus:ring-0"></select>
+        </div>
+        <div>
+          <label for="nf-date" class="block lbl mb-xs">Data</label>
+          <input type="date" id="nf-date" class="w-full h-10 px-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-body text-body-sm focus:border-dark-outline focus:ring-0">
+        </div>
+        <div>
+          <span class="block lbl mb-xs">Tipo</span>
+          <div id="nf-type-grid" class="grid grid-cols-2 gap-xs" role="radiogroup" aria-label="Tipo da anotação"></div>
+          <input type="hidden" id="nf-type">
+        </div>
+        <div>
+          <label for="nf-text" class="block lbl mb-xs">Texto curto</label>
+          <textarea id="nf-text" rows="3" placeholder="Ex.: salto de Unassigned (possível mudança de tracking)" class="w-full px-md py-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-body text-body-sm placeholder:text-faint focus:border-dark-outline focus:ring-0"></textarea>
+        </div>
+      </form>
+      <footer class="px-xl py-lg border-t border-dark-outline-variant bg-dark-surface-container-low flex justify-end gap-sm">
+        <button type="button" id="cancel-nf" class="btn-ghost">Cancelar</button>
+        <button type="button" id="save-nf" class="btn-primary">Salvar anotação</button>
+      </footer>
+    </aside>
+  </div>
+  <script type="module" src="/js/anotacoes.js"></script>
+</body>
+</html>

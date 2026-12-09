@@ -1,0 +1,4 @@
+slug,nome,dominio,url_principal,plataforma,tipo,ga4_property_id,gsc_site,evento_conversao,ativo,observacoes
+loja-exemplo,Loja Exemplo,lojaexemplo.example,https://www.lojaexemplo.example/,Shopify,ecommerce,,,purchase,sim,Cliente fictício para testes
+cafe-aurora,Café Aurora,cafeaurora.example,https://cafeaurora.example/,Nuvemshop,ecommerce,,,purchase,sim,Cliente fictício para testes
+clinica-horizonte,Clínica Horizonte,clinicahorizonte.example,https://clinicahorizonte.example/,WordPress,leads,,,generate_lead,sim,Cliente fictício (geração de leads)

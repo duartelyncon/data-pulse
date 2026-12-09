@@ -1,0 +1,207 @@
+# Configurações do dashboard. Valores ajustáveis sem mexer em código.
+
+clients:
+  # Fontes exigidas para um cliente ficar "ativo". Sem elas, ele fica "pendente".
+  # Opções: [ga4, gsc] (padrão), [ga4] ou [gsc].
+  required_sources: [ga4, gsc]
+
+collection:
+  # Backfill padrão para cliente que ainda não tem nenhum dado no banco
+  initial_backfill_days: 90
+  # Dias recentes sempre reprocessados (os dados mudam nesses dias)
+  reprocess_days:
+    gsc: 5
+    ga4: 3
+  # Atraso típico do Search Console (dias). Usado para definir "dia completo".
+  gsc_lag_days: 3
+  # Data mais antiga pedida ao GA4 no --full-history (2015-08-14 é o mínimo aceito pela Data API;
+  # antes da criação da propriedade a API simplesmente não devolve linhas)
+  ga4_earliest_date: "2015-08-14"
+  # Top N de páginas e consultas guardadas por dia no GSC
+  gsc_top_pages: 500
+  gsc_top_queries: 500
+  # Pausa entre chamadas de API (segundos), para respeitar cotas
+  pause_seconds: 0.2
+  # Retry com espera exponencial em 429/5xx
+  max_retries: 5
+  retry_base_seconds: 2
+
+retention:
+  # Detalhe diário de páginas e consultas do GSC mantido por N dias (corte alinhado à segunda-feira).
+  # Antes disso fica só o agregado semanal (gsc_page_weekly / gsc_query_weekly).
+  # gsc_daily e ga4_daily nunca são apagados.
+  page_query_daily_days: 180
+  # Rodar a retenção automaticamente no fim do collect.py (build + conferência + purge).
+  # Ligado em 28/11/2026, depois da primeira aplicação validada.
+  enabled: true
+
+alerts:
+  # Limites do semáforo da visão geral e dos alertas.
+  # As variações comparam a semana completa mais recente (7 dias) com a semana anterior
+  # e com a média das 4 semanas anteriores; o pior caso define a severidade.
+  attention_drop_pct: 15     # queda >= 15% -> Atenção
+  critical_drop_pct: 30      # queda >= 30% -> Crítico
+  positive_gain_pct: 20      # alta >= 20% (sem quedas) -> Destaque positivo
+  # Impressões só contam (como queda) se os cliques da mesma comparação caíram pelo menos isto
+  impressions_need_clicks_drop_pct: 10
+  # Volume mínimo na semana de referência para a métrica entrar no semáforo
+  min_reference_volume:
+    gsc_clicks: 50
+    gsc_impressions: 500
+    ga4_sessions: 50
+    ga4_key_events: 20
+    ga4_transactions: 20   # receita só entra quando as transações também passam deste mínimo
+    ga4_revenue: 1000
+
+dashboard:
+  # Dias de atraso do GA4 para considerar um dia completo (1 = até ontem)
+  ga4_lag_days: 1
+  # Dias exibidos no mini-gráfico da visão geral
+  sparkline_days: 56
+  # Período padrão da tela do cliente (dias)
+  default_period_days: 90
+  # Quantidade de páginas/consultas em "mais ganharam" e "mais perderam"
+  top_movers: 25
+
+tracking:
+  # Saúde do tracking (alertas separados dos de desempenho). Só clientes ativos.
+  # (a) zero transações por N dias seguidos com sessões normais (e-commerce)
+  zero_transactions_min_days: 2
+  normal_sessions_ratio: 0.5          # sessões do dia >= 50% da mediana diária das 4 semanas anteriores
+  min_daily_transactions_baseline: 1  # só checa se a referência tem pelo menos 1 transação/dia em média
+  # (b) conversões caindo muito mais que as sessões (semana atual x média das 4 semanas, todos os canais)
+  conversion_drop_pct: 50             # conversões caíram pelo menos 50%...
+  conversion_gap_pct: 40              # ...e pelo menos 40 pontos a mais que as sessões
+  conversion_min_weekly: 20           # volume mínimo de conversões por semana na referência
+  # (c) dia sem nenhum dado de GA4, olhando os últimos N dias
+  ga4_missing_lookback_days: 14
+  # (d) GSC sem dados novos há mais que o atraso normal (collection.gsc_lag_days) + esta folga
+  gsc_stale_extra_days: 1
+  # (e) sessões "Unassigned" (sem origem) na semana atual, todos os canais
+  unassigned_max_pct: 10              # alerta se a participação passar de 10%...
+  unassigned_jump_pp: 10              # ...ou subir mais de 10 p.p. contra a média das 4 semanas anteriores
+  unassigned_critical_pct: 25         # crítico a partir de 25% (ou salto acima do dobro do limite)
+  unassigned_min_weekly_sessions: 200 # volume mínimo de sessões na semana para avaliar
+
+portfolio:
+  # Números da carteira na visão geral (só clientes ativos). Na variação só entram clientes
+  # com histórico cobrindo o período anterior e com dados até o fim do período atual.
+  # Maiores altas e quedas: métrica e comparação usadas (base = média das 4 semanas anteriores,
+  # prev = semana anterior); só clientes com volume de referência acima de alerts.min_reference_volume.
+  movers_metric: gsc_clicks
+  movers_comparison: base
+  movers_count: 3
+  # Dias do gráfico "Tendência da carteira"
+  trend_days: 90
+
+insights:
+  # Insights por regra e texto-modelo (sem IA). Só fatos e números calculados, nunca causas.
+  # Um insight só aparece quando há base suficiente. Nos textos, {nomes} são preenchidos pelo código.
+  carousel_max: 3
+
+  # (a) Prioridade dos alertas abertos (sem os marcados como Resolvido)
+  alerts:
+    max_clients: 2                  # quantos clientes citar pelo nome
+    more_clients: "mais {n} cliente(s)"
+    critical:
+      pill: "Alertas críticos"
+      count: ["1 alerta crítico", "{n} alertas críticos"]
+      template: "Priorize {contagem} em {lista}."
+    attention:                      # usado só quando não há alerta crítico aberto
+      pill: "Alertas de atenção"
+      count: ["1 alerta de atenção", "{n} alertas de atenção"]
+      template: "Nenhum alerta crítico aberto; há {contagem} em {lista}."
+    reasons:                        # motivo curto entre parênteses, por tipo de alerta
+      performance_drop: "{metrica} {variacao}"
+      performance_gain: "{metrica} {variacao}"
+      tracking_unassigned: "{atual}% Unassigned"
+      tracking_zero_transactions: "{dias} dias sem transações"
+      tracking_conversion_drop: "{metrica} {variacao}"
+      tracking_ga4_missing_day: "{dias} dia(s) sem dados no GA4"
+      tracking_gsc_stale: "GSC sem dados há {dias} dias"
+      default: "{metrica}"
+
+  # (b) Saldo da carteira: contribuição de cada cliente para a variação total da carteira, mostrada
+  # em números absolutos (cliques ou sessões ganhos/perdidos). Período = o escolhido na visão geral.
+  balance:
+    metrics: [gsc_clicks, ga4_sessions]
+    min_clients: 3                  # mínimo de clientes comparáveis
+    min_previous:                   # volume mínimo da carteira no período anterior
+      gsc_clicks: 500
+      ga4_sessions: 500
+    max_names: 3                    # contribuintes citados de cada sinal
+    min_contribution_pp: 0.1        # contribuições menores que 0,1% do total anterior da carteira não são citadas
+    # Na tela: título curto + duas listas de clientes (textos abaixo)
+    headline: "{metrica} {variacao} em {periodo}"
+    group_labels:
+      sustain: "Sustentaram o saldo"
+      offset: "Compensaram em parte"
+      pull: "Puxaram para baixo"
+    units:
+      gsc_clicks: ["clique", "cliques"]
+      ga4_sessions: ["sessão", "sessões"]
+    pill: "Saldo da carteira"
+    labels:
+      gsc_clicks: "Cliques GSC"
+      ga4_sessions: "Sessões orgânicas"
+    period_labels:
+      7d: "7 dias"
+      28d: "28 dias"
+      90d: "90 dias"
+    verbs:
+      sustain: ["sustentou", "sustentaram"]
+      offset: ["compensou em parte", "compensaram em parte"]
+      pull: ["puxou", "puxaram"]
+    templates:
+      up: "{metrica} {variacao} em {periodo}: {positivos} {verbo_pos} o saldo; {negativos} {verbo_neg} para baixo."
+      up_no_down: "{metrica} {variacao} em {periodo}: {positivos} {verbo_pos} o saldo; nenhum cliente comparável puxou para baixo."
+      down: "{metrica} {variacao} em {periodo}: {negativos} {verbo_neg} o saldo para baixo; {positivos} {verbo_pos}."
+      down_no_up: "{metrica} {variacao} em {periodo}: {negativos} {verbo_neg} o saldo para baixo; nenhum cliente comparável subiu."
+
+  # (c) O que mudou (tela do cliente): 28 dias contra os 28 anteriores (até o último dia completo do GSC)
+  changes:
+    top_n: 5
+    pill: "O que mudou"
+    labels:
+      page: ["página", "páginas"]
+      query: ["consulta", "consultas"]
+    template: "As {ng} {itens_g} que mais ganharam somaram {ganho} cliques; as {np} que mais perderam, {perda} (saldo {saldo})."
+    template_only_gains: "As {ng} {itens_g} que mais ganharam somaram {ganho} cliques; nenhuma perdeu cliques."
+    template_only_losses: "As {np} {itens_p} que mais perderam somaram {perda} cliques; nenhuma ganhou cliques."
+
+  # (d) Alertas de tracking em frase. Anotação do cliente até N dias antes ou depois do início
+  # do salto é citada como fato (nunca como causa).
+  tracking:
+    pill: "Tracking"
+    annotation_window_days: 3
+    unassigned_lookback_days: 400   # até onde procurar o início da sequência de semanas acima do limite
+    templates:
+      tracking_unassigned: "Sessões Unassigned em {atual}% do total, contra {referencia}% na média das 4 semanas anteriores."
+      tracking_unassigned_no_ref: "Sessões Unassigned em {atual}% do total na semana {periodo}."
+      unassigned_since: " Desde {inicio}, todas as semanas ficaram com {limite}% ou mais."
+      tracking_zero_transactions: "{dias} dias seguidos sem transações ({periodo}), com sessões dentro do normal."
+      tracking_conversion_drop: "{conversoes} {variacao} na semana contra a média das 4 semanas, enquanto as sessões variaram {variacao_sessoes}."
+      tracking_ga4_missing_day: "{dias} dia(s) sem nenhum dado no GA4: {datas}."
+      tracking_gsc_stale: "Search Console sem dados novos desde {desde} ({dias} dias)."
+      annotation: " Há uma anotação em {data}: \"{texto}\" ({tipo})."
+    # Na tela Alertas: título curto + lista de fatos
+    structured:
+      headlines:
+        tracking_unassigned: "Sessões Unassigned em {atual}% do total"
+        tracking_zero_transactions: "{dias} dias seguidos sem transações"
+        tracking_conversion_drop: "{conversoes} {variacao} na semana"
+        tracking_ga4_missing_day: "{dias} dia(s) sem nenhum dado no GA4"
+        tracking_gsc_stale: "Search Console sem dados novos há {dias} dias"
+      labels:
+        reference: "Média das 4 semanas anteriores"
+        week: "Semana"
+        since: "Acima de {limite}% em todas as semanas desde"
+        period: "Período"
+        sessions: "Sessões"
+        sessions_normal: "dentro do normal"
+        sessions_var: "Sessões no mesmo período"
+        comparison: "Comparação"
+        comparison_base: "média das 4 semanas anteriores"
+        dates: "Datas"
+        last_data: "Último dado"
+        annotation: "Anotação próxima (só como fato)"

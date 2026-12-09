@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visão geral — Data Pulse</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/vendor/echarts.min.js"></script>
+</head>
+<body data-page="visao-geral" data-title="Visão geral" class="text-dark-on-surface font-body antialiased">
+  <main class="px-xl pt-xl pb-3xl flex flex-col gap-lg max-w-[1560px] w-full mx-auto">
+
+    <!-- Topo: os dois números principais (cliques e sessões) num card de destaque -->
+    <section class="card ink p-xl flex flex-col gap-lg" aria-label="Números principais da carteira">
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <span class="font-label text-[14px] text-dark-on-surface-variant">Carteira orgânica · <span id="hero-period">últimos 28 dias</span></span>
+        <div class="seg" role="group" aria-label="Período da carteira">
+          <button type="button" data-period="7d" aria-pressed="false">7 dias</button>
+          <button type="button" data-period="28d" aria-pressed="false">28 dias</button>
+          <button type="button" data-period="90d" aria-pressed="false">90 dias</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl lg:gap-0">
+        <div id="hero-gsc_clicks" class="hero-half lg:pr-2xl"></div>
+        <div id="hero-ga4_sessions" class="hero-half lg:pl-2xl lg:border-l border-white/[0.08]"></div>
+      </div>
+      <div id="hero-meta" class="flex flex-wrap items-center gap-x-lg gap-y-xs lbl tabular-nums pt-md border-t border-white/[0.06]"></div>
+    </section>
+
+    <!-- 1. Cards compactos -->
+    <section id="kpi-row" aria-label="Números da carteira" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-lg"></section>
+
+    <!-- 2. Tendência (cliques e sessões, mesmo eixo de tempo) + resumo e avisos -->
+    <section class="grid grid-cols-12 gap-lg items-stretch" aria-label="Tendência e resumo da carteira">
+      <div class="card col-span-12 xl:col-span-8 p-xl flex flex-col gap-md">
+        <div class="flex flex-wrap items-start justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <h2 id="trend-title" class="font-label text-[13px] text-dark-on-surface-variant">Tendência da carteira</h2>
+            <div class="flex flex-wrap items-baseline gap-x-xl gap-y-xs">
+              <span class="flex items-baseline gap-sm"><span id="trend-total-gsc" class="num text-display-md">—</span><span class="lbl-faint">cliques</span></span>
+              <span class="flex items-baseline gap-sm"><span id="trend-total-ga4" class="num text-display-md">—</span><span class="lbl-faint">sessões</span></span>
+            </div>
+          </div>
+          <span class="pill-sm" data-tip="Total diário dos clientes ativos. Passe o mouse no gráfico para ver o dia.">Diário</span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <span class="lbl">Cliques orgânicos (GSC)</span>
+          <div id="trend-gsc" data-chart class="w-full h-40"></div>
+        </div>
+        <div class="flex flex-col gap-xs pt-sm border-t border-dark-outline-variant">
+          <span class="lbl">Sessões orgânicas (GA4)</span>
+          <div id="trend-ga4" data-chart class="w-full h-40"></div>
+        </div>
+      </div>
+      <div class="col-span-12 xl:col-span-4 flex flex-col gap-lg">
+        <div class="card p-xl flex flex-col gap-lg" aria-label="Resumo da carteira">
+          <div class="flex items-baseline justify-between gap-sm">
+            <h2 class="font-label text-[13px] text-dark-on-surface-variant">Resumo da semana</h2>
+            <span id="sum-monitored" class="lbl-faint tabular-nums"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-sm">
+            <button type="button" data-goto="alta" class="text-left rounded-lg p-md bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-outline transition-colors">
+              <span class="lbl flex items-center gap-1"><span class="text-dark-success-text" aria-hidden="true">↗</span>Subiram</span>
+              <span id="sum-up" class="block num text-display-md mt-xs">—</span>
+            </button>
+            <button type="button" data-goto="queda" class="text-left rounded-lg p-md bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-outline transition-colors">
+              <span class="lbl flex items-center gap-1"><span class="text-dark-error-text" aria-hidden="true">↘</span>Caíram</span>
+              <span id="sum-down" class="block num text-display-md mt-xs">—</span>
+            </button>
+            <button type="button" data-goto="alerta" class="text-left rounded-lg p-md bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-outline transition-colors">
+              <span class="lbl flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-dark-warning-text" aria-hidden="true">warning</span>Em alerta</span>
+              <span id="sum-alert" class="block num text-display-md mt-xs">—</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="w-full h-2 rounded-full bg-dark-surface-container-low overflow-hidden flex gap-[2px]" aria-hidden="true">
+              <div id="bar-up" class="h-full bg-success rounded-l-full"></div>
+              <div id="bar-stable" class="h-full bg-stable"></div>
+              <div id="bar-down" class="h-full bg-error rounded-r-full"></div>
+            </div>
+            <span id="sum-caption" class="lbl-faint"></span>
+          </div>
+        </div>
+        <div id="insights-card" class="card p-xl flex-1 flex flex-col gap-md min-h-[180px]" aria-label="Avisos e insights">
+          <div class="flex items-center justify-between gap-sm">
+            <span id="insight-pill" class="inline-flex items-center gap-xs lbl"></span>
+            <div id="insight-nav" class="hidden items-center gap-xs">
+              <span id="insight-count" class="lbl-faint tabular-nums mr-xs"></span>
+              <button type="button" id="insight-prev" aria-label="Item anterior" class="w-7 h-7 rounded-full border border-dark-outline-variant hover:border-dark-outline flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_left</span></button>
+              <button type="button" id="insight-next" aria-label="Próximo item" class="w-7 h-7 rounded-full border border-dark-outline-variant hover:border-dark-outline flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span></button>
+            </div>
+          </div>
+          <p id="insight-headline" class="font-title text-[15px] leading-6 text-dark-on-surface text-pretty"></p>
+          <div id="insight-body" class="hidden flex flex-col gap-md"></div>
+          <div id="insight-errors" class="hidden flex flex-col gap-xs"></div>
+          <span id="insight-meta" class="lbl-faint mt-auto"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Faixa compacta: 3 maiores quedas e 3 maiores altas -->
+    <section class="card px-xl py-lg grid grid-cols-1 lg:grid-cols-2 gap-x-2xl gap-y-lg" aria-label="Maiores quedas e altas">
+      <div class="flex flex-col gap-sm min-w-0">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 class="font-label text-[13px] text-dark-on-surface-variant flex items-center gap-xs"><span class="text-dark-error-text" aria-hidden="true">↘</span>Maiores quedas</h2>
+          <span data-movers-cmp class="lbl-faint"></span>
+        </div>
+        <ol id="movers-down" class="grid grid-cols-1 sm:grid-cols-3 gap-sm"></ol>
+      </div>
+      <div class="flex flex-col gap-sm min-w-0 lg:pl-2xl lg:border-l border-dark-outline-variant">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 class="font-label text-[13px] text-dark-on-surface-variant flex items-center gap-xs"><span class="text-dark-success-text" aria-hidden="true">↗</span>Maiores altas</h2>
+          <span data-movers-cmp class="lbl-faint"></span>
+        </div>
+        <ol id="movers-up" class="grid grid-cols-1 sm:grid-cols-3 gap-sm"></ol>
+      </div>
+    </section>
+
+    <!-- 4. Clientes (grade) + atividade recente -->
+    <section class="grid grid-cols-12 gap-lg items-start" aria-label="Clientes e atividade recente">
+      <div class="col-span-12 2xl:col-span-9 xl:col-span-8 flex flex-col gap-md min-w-0">
+        <div class="flex flex-col gap-md">
+          <h2 id="all-title" class="font-headline text-headline-md">Clientes</h2>
+          <div class="flex flex-wrap items-center gap-sm">
+            <div class="seg" role="group" aria-label="Filtrar por status">
+              <button type="button" data-filter="todos" aria-pressed="true">Todos</button>
+              <button type="button" data-filter="queda" aria-pressed="false">Em queda</button>
+              <button type="button" data-filter="alerta" aria-pressed="false">Em alerta</button>
+              <button type="button" data-filter="alta" aria-pressed="false">Subindo</button>
+              <button type="button" data-filter="estavel" aria-pressed="false">Estáveis</button>
+            </div>
+            <select id="platform-filter" aria-label="Filtrar por plataforma" class="field pl-md pr-9"><option value="">Todas as plataformas</option></select>
+            <select id="sort-clients" aria-label="Ordenar clientes" class="field pl-md pr-9">
+              <option value="queda">Maiores quedas</option>
+              <option value="alta">Maiores altas</option>
+              <option value="cliques">Mais cliques</option>
+              <option value="nome">Nome (A–Z)</option>
+            </select>
+          </div>
+        </div>
+        <div id="clients-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md items-stretch"></div>
+        <p id="grid-caption" class="lbl-faint"></p>
+      </div>
+      <aside class="card col-span-12 2xl:col-span-3 xl:col-span-4 p-lg flex flex-col gap-sm xl:sticky xl:top-[84px]" aria-label="Atividade recente">
+        <div class="flex items-center justify-between gap-sm px-xs">
+          <h2 class="font-label text-[13px] text-dark-on-surface-variant">Atividade recente</h2>
+          <a href="/alertas" class="pill-sm hover:text-dark-on-surface">Ver tudo</a>
+        </div>
+        <ul id="activity" class="flex flex-col"></ul>
+      </aside>
+    </section>
+
+    <!-- 5. Para configurar -->
+    <section id="pending-wrap" aria-label="Clientes para configurar" class="hidden">
+      <details class="card overflow-hidden group/pend">
+        <summary class="px-xl py-lg cursor-pointer flex items-center justify-between gap-md hover:bg-dark-surface-container-high/40 transition-colors list-none">
+          <span class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">pending</span>
+            <span id="pending-title" class="font-title text-title-sm">Para configurar</span>
+            <span class="lbl truncate">aguardando vínculo de GA4 ou Search Console</span>
+          </span>
+          <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant group-open/pend:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+        </summary>
+        <div id="pending-grid" class="px-xl pb-xl pt-xs grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md"></div>
+      </details>
+    </section>
+  </main>
+  <script type="module" src="/js/visao-geral.js"></script>
+</body>
+</html>
