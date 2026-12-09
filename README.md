@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" alt="Data Pulse" width="300">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo.svg" alt="Data Pulse" width="300">
+</picture>
 
 **Painel local de SEO para acompanhar uma carteira inteira de sites com dados do Google Analytics 4 e do Search Console.**
 
