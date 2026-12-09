@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="88" viewBox="0 0 360 88" role="img" aria-label="Data Pulse">
-  <rect x="4" y="4" width="80" height="80" rx="22" fill="#121212"/>
-  <polyline points="18,46 32,46 39,30 49,60 57,38 62,46 70,46" fill="none" stroke="#f6f6f4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="104" y="58" font-family="Urbanist, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="-1" fill="#121212">Data Pulse</text>
+  <style>
+    .mark { fill: #121212 } .pulse { stroke: #f6f6f4 } .name { fill: #121212 }
+    @media (prefers-color-scheme: dark) { .mark { fill: #f6f6f4 } .pulse { stroke: #121212 } .name { fill: #f6f6f4 } }
+  </style>
+  <rect class="mark" x="4" y="4" width="80" height="80" rx="22"/>
+  <polyline class="pulse" points="18,46 32,46 39,30 49,60 57,38 62,46 70,46" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="name" x="104" y="58" font-family="Urbanist, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="-1">Data Pulse</text>
 </svg>
